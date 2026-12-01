@@ -1540,6 +1540,9 @@ def _draw_vp_overlay(ax, df_full, df_plot, vp_info: dict) -> None:
                 color=color, alpha=0.35, edgecolor="none", zorder=1)
 
 
+_CHART_IMPORT_WARNED = False
+
+
 def build_chart_image(symbol: str, df: "pd.DataFrame", timeframe: str,
                       *, zone: dict | None = None,
                       htf_dem: dict | None = None, htf_sup: dict | None = None,
@@ -1566,8 +1569,17 @@ def build_chart_image(symbol: str, df: "pd.DataFrame", timeframe: str,
         import mplfinance as mpf
         import matplotlib.pyplot as plt
         from io import BytesIO
-    except ImportError:
-        # Library not installed — silently skip charting; text alert still fires
+    except ImportError as e:
+        # Charting libs unavailable — text alert still fires, but say so
+        # loudly (once per session): a silent skip here once hid a missing
+        # transitive dependency and every alert went out without charts.
+        global _CHART_IMPORT_WARNED
+        if not _CHART_IMPORT_WARNED:
+            _CHART_IMPORT_WARNED = True
+            # ASCII-only so the warning itself can't crash on a
+            # non-UTF-8 console.
+            print(f"  [WARN] CHARTS DISABLED - import failed: "
+                  f"{type(e).__name__}: {e}")
         return None
 
     if df is None or len(df) < 5:

@@ -8,3 +8,7 @@ PyNaCl>=1.5
 # must specify the exact beta version. Library is mature & widely used despite
 # the version label.
 mplfinance==0.12.10b0
+# mplfinance imports `six` but doesn't declare it — it used to arrive via
+# python-dateutil 2.x, but dateutil 4.0 dropped that dependency. Without
+# this line `import mplfinance` fails and every alert goes out chart-less.
+six>=1.16
